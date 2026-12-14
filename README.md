@@ -243,6 +243,14 @@ cd sites/bunia/target/ozone-msf-bunia-<version>/run/docker/scripts
 ./start-demo.sh
 ```
 
+**Ebola (LIME EMR Ebola extended: the Project Buendia modules; built only with the `ebola` profile until those
+modules are published):**
+```bash
+./scripts/mvnw -Pebola clean package -pl sites/ebola -am
+cd sites/ebola/target/ozone-msf-ebola-<version>/run/docker/scripts
+./start.sh
+```
+
 **Iraq (country-level, without site-specific config):**
 ```bash
 cd countries/iraq/target/ozone-msf-iraq-<version>/run/docker/scripts

@@ -1,0 +1,2 @@
+Uuid,Role name,Description,Inherited roles,Privileges,_order:1100
+6b1e3c0a-5d1f-4a7e-9a52-0e6b1a5e7c12,Buendia tablet,"The account Buendia's tablets sign in with: a clinician's access plus saving the tablet's forms",Organizational: Doctor,Purge HL7 Inbound Queue,

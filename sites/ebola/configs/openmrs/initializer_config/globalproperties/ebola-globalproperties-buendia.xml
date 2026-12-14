@@ -1,0 +1,20 @@
+<config>
+    <globalProperties>
+        <!-- The tablet's forms carry the encounter date and time; without this XForms keeps the date only. -->
+        <globalProperty>
+            <property>xforms.encounterDateIncludesTime</property>
+            <value>true</value>
+        </globalProperty>
+        <!-- XForms builds the form's submission URL from it; Buendia's tablets post to their own endpoint. -->
+        <globalProperty>
+            <property>formentry.infopath_server_url</property>
+            <value>http://infopath</value>
+        </globalProperty>
+        <!-- Loads Buendia's data-dump report from configuration/reports/reportdescriptors. Reporting reads
+             it at startup, before Initializer sets this, so the report appears from the second start. -->
+        <globalProperty>
+            <property>reporting.loadReportsFromConfigurationAtStartup</property>
+            <value>true</value>
+        </globalProperty>
+    </globalProperties>
+</config>

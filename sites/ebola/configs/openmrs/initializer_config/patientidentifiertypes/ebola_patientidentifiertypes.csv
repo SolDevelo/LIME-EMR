@@ -1,0 +1,2 @@
+Uuid,Void/Retire,Name,display:en,display:fr,Description,Required,Format,Format description,Validator,Location behavior,Uniqueness behavior
+05a29f94-c0ed-11e2-94be-8c13b969e334,,MSF ID,MSF ID,Identifiant MSF,"MSF patient identifier, with check-digit",FALSE,,,,NOT_USED,UNIQUE

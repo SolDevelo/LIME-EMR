@@ -16,6 +16,17 @@
     <module>sites/mombasa</module>
   </modules>
 
+  <profiles>
+    <!-- LIME EMR Ebola extended (the Project Buendia modules): its omod and XForms 5.0.1-SNAPSHOT are not published
+         yet, so the site builds only on request: ./scripts/mvnw -Pebola clean package -pl sites/ebola -am -->
+    <profile>
+      <id>ebola</id>
+      <modules>
+        <module>sites/ebola</module>
+      </modules>
+    </profile>
+  </profiles>
+
   <scm>
     <connection>scm:git:git@github.com:MSF-OCG/LIME-EMR.git</connection>
     <developerConnection>${project.scm.connection}</developerConnection>

@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.ozonemsf</groupId>
+  <artifactId>ozone-msf-ebola</artifactId>
+  <version>1.0.0-SNAPSHOT</version>
+  <packaging>pom</packaging>
+  <description>LIME EMR Ebola extended: the MSF distro with the Project Buendia modules for Ebola treatment centres</description>
+
+  <properties>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.source>8</maven.compiler.source>
+    <maven.compiler.target>8</maven.compiler.target>
+    <buendiaVersion>1.2.3</buendiaVersion>
+    <xformsVersion>5.0.1-SNAPSHOT</xformsVersion>
+  </properties>
+
+  <dependencies>
+    <dependency>
+      <artifactId>ozone-msf-distro</artifactId>
+      <groupId>com.ozonemsf</groupId>
+      <version>1.0.0-SNAPSHOT</version>
+      <type>zip</type>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- Unpack Ozone MSF zip -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-dependency-plugin</artifactId>
+        <version>3.6.1</version>
+        <executions>
+          <execution>
+            <id>Unpack Ozone MSF</id>
+            <phase>generate-resources</phase>
+            <goals>
+              <goal>unpack-dependencies</goal>
+            </goals>
+            <configuration>
+              <excludeTransitive>true</excludeTransitive>
+              <outputDirectory>${project.build.directory}/ozone-msf-distro</outputDirectory>
+              <includeArtifactIds>ozone-msf-distro</includeArtifactIds>
+            </configuration>
+          </execution>
+          <execution>
+            <!-- The Project Buendia module and the XForms module it requires (Buendia's tablets
+                 render and submit XForms). Copied after every resources step, under .omod names. -->
+            <id>Add Buendia modules</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>copy</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>${project.build.directory}/${project.artifactId}-${project.version}/distro/binaries/openmrs/modules</outputDirectory>
+              <artifactItems>
+                <artifactItem>
+                  <groupId>org.projectbuendia</groupId>
+                  <artifactId>projectbuendia.openmrs-omod</artifactId>
+                  <version>${buendiaVersion}</version>
+                  <type>jar</type>
+                  <destFileName>projectbuendia.openmrs-${buendiaVersion}.omod</destFileName>
+                </artifactItem>
+                <artifactItem>
+                  <groupId>org.openmrs.module</groupId>
+                  <artifactId>xforms-omod</artifactId>
+                  <version>${xformsVersion}</version>
+                  <type>jar</type>
+                  <destFileName>xforms-${xformsVersion}.omod</destFileName>
+                </artifactItem>
+              </artifactItems>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-resources-plugin</artifactId>
+        <version>3.3.1</version>
+        <executions>
+          <execution>
+            <!-- Copy Ozone MSF files -->
+            <id>Copy Ozone MSF files</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>copy-resources</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>
+                ${project.build.directory}/${project.artifactId}-${project.version}</outputDirectory>
+              <overwrite>true</overwrite>
+              <resources>
+                <resource>
+                  <directory>${project.build.directory}/ozone-msf-distro</directory>
+                  <excludes>
+                    <exclude>distro/configs/**/ampathforms/**/*.*</exclude>
+                    <exclude>distro/configs/**/ampathformstranslations/**/*.*</exclude>
+                    <exclude>distro/configs/**/addresshierarchy/**/*.*</exclude>
+                    <exclude>distro/configs/**/locations/**/*.*</exclude>
+                    <exclude>distro/configs/**/idgen/**/*.*</exclude>
+                    <exclude>distro/configs/**/appointmentservicedefinitions/**/*.*</exclude>
+                    <exclude>distro/configs/**/appointmentservicetypes/**/*.*</exclude>
+                    <!-- Two disposition files (distro + reference demo) fail the Dispositions loader; as matsapha, mosul, mombasa -->
+                    <exclude>distro/configs/**/dispositions/**/*.*</exclude>
+                    <exclude>distro/configs/**/ocl/**/*iraq-mosul*.zip</exclude>
+                    <exclude>distro/configs/**/patientidentifiertypes/**/msf_dhis2_patientidentifiertypes.csv</exclude>
+                    <exclude>distro/ozone-info.json</exclude>
+                  </excludes>
+                </resource>
+
+              </resources>
+            </configuration>
+          </execution>
+          <execution>
+            <!-- Override with local config files-->
+            <id>Copy local resources</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>copy-resources</goal>
+            </goals>
+            <configuration>
+              <outputDirectory>
+                ${project.build.directory}/${project.artifactId}-${project.version}/distro/configs</outputDirectory>
+              <overwrite>true</overwrite>
+              <resources>
+                <resource>
+                  <directory>${project.basedir}/configs</directory>
+                  <excludes>
+                    <exclude>.gitkeep</exclude>
+                    <exclude>openmrs/initializer_config/**</exclude>
+                  </excludes>
+                </resource>
+              </resources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+
+      <!-- packaging the distro as a installable/deployable file -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-assembly-plugin</artifactId>
+        <version>3.6.0</version>
+        <executions>
+          <execution>
+            <id>Package distro artifacts</id>
+            <phase>package</phase>
+            <goals>
+              <goal>single</goal>
+            </goals>
+            <configuration>
+              <appendAssemblyId>false</appendAssemblyId>
+              <descriptors>
+                <descriptor>assembly.xml</descriptor>
+              </descriptors>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-antrun-plugin</artifactId>
+        <version>3.1.0</version>
+        <executions>
+          <execution>
+            <id>Copy local initializer_config with content-package structure</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>run</goal>
+            </goals>
+            <configuration>
+              <target>
+                <mkdir
+                  dir="${project.build.directory}/${project.artifactId}-${project.version}/distro/configs/openmrs/initializer_config" />
+                <!-- Initializer domains are content-package aware: nest them under an
+                     artifact-named sub-directory so several packages can coexist. -->
+                <copy
+                  todir="${project.build.directory}/${project.artifactId}-${project.version}/distro/configs/openmrs/initializer_config">
+                  <fileset dir="${project.basedir}/configs/openmrs/initializer_config"
+                    excludes="addresshierarchy/**,reports/**" />
+                  <mapper type="regexp"
+                    from="^([^/]+)/(.+)$"
+                    to="\1/${project.artifactId}/\2" />
+                </copy>
+                <!-- reports (Buendia's data dump) is read by the Reporting module from
+                     configuration/reports/reportdescriptors, without sub-directories: kept flat too. -->
+                <!-- addresshierarchy is loaded by the Address Hierarchy module's own
+                     AddressConfigurationLoader, which reads addressConfiguration.xml from the
+                     domain directory root only and does not scan sub-directories. Keep it flat. -->
+                <copy
+                  todir="${project.build.directory}/${project.artifactId}-${project.version}/distro/configs/openmrs/initializer_config">
+                  <fileset dir="${project.basedir}/configs/openmrs/initializer_config"
+                    includes="addresshierarchy/**,reports/**" />
+                </copy>
+              </target>
+            </configuration>
+          </execution>
+          <execution>
+            <id>Add MSF Ebola Script Configuration</id>
+            <phase>process-resources</phase>
+            <goals>
+              <goal>run</goal>
+            </goals>
+            <configuration>
+              <target>
+                <echo level="info" message="Adding MSF project Name to ozone" />
+                <replaceregexp file="${project.build.directory}/${project.artifactId}-${project.version}/run/docker/scripts/utils.sh"
+                  match="export PROJECT_NAME=.*" replace='export PROJECT_NAME="${project.artifactId}"' />
+              </target>
+            </configuration>
+          </execution>
+          <execution>
+            <!-- Field profile: a site server without OpenFn (and without the OpenFn set-up the
+                 start script runs after the stack is up). Runs after the distro files are copied. -->
+            <id>Ebola field profile</id>
+            <phase>prepare-package</phase>
+            <goals>
+              <goal>run</goal>
+            </goals>
+            <configuration>
+              <target>
+                <echo file="${project.build.directory}/${project.artifactId}-${project.version}/run/docker/scripts/docker-compose-files.txt">docker-compose-common.yml
+docker-compose-openmrs.yml
+docker-compose-openmrs-override.yml
+docker-compose-backup.yml
+</echo>
+                <replace file="${project.build.directory}/${project.artifactId}-${project.version}/run/docker/scripts/run_msf_addons.sh"
+                  token="#!/bin/bash" value="#!/bin/bash&#10;&#10;# Ebola site: no OpenFn on site, so nothing to set up.&#10;docker inspect &quot;$PROJECT_NAME-openfn-postgresql-1&quot; &gt;/dev/null 2&gt;&amp;1 || return 0" />
+              </target>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
+      <plugin>
+        <groupId>org.codehaus.gmaven</groupId>
+        <artifactId>groovy-maven-plugin</artifactId>
+        <version>2.1.1</version>
+        <executions>
+            <execution>
+                <id>Create Ebola Ozone Info</id>
+                <phase>process-resources</phase>
+                <goals>
+                    <goal>execute</goal>
+                </goals>
+                <configuration>
+                  <source>
+                    // Ensure target directory exists
+                    def targetDir = new File("${project.build.directory}/${project.artifactId}-${project.version}/distro")
+                    targetDir.mkdirs()
+
+                    // Always create/overwrite the JSON file
+                    def ozoneInfoFile = new File(targetDir, "ozone-info.json")
+                    def ozoneInfo = [
+                        name: "${project.artifactId}",
+                        version: "${project.version}",
+                        description: "${project.description}"
+                    ]
+
+                    ozoneInfoFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(ozoneInfo))
+                </source>
+                </configuration>
+            </execution>
+        </executions>
+    </plugin>
+    </plugins>
+  </build>
+
+  <repositories>
+    <repository>
+      <id>openmrs-repo</id>
+      <url>https://mavenrepo.openmrs.org/public</url>
+    </repository>
+    <repository>
+      <id>mks-nexus-public</id>
+      <url>https://nexus.mekomsolutions.net/repository/maven-public/</url>
+    </repository>
+    <repository>
+      <id>msf-ocg-github-lime-emr</id>
+      <url>https://maven.pkg.github.com/MSF-OCG/LIME-EMR/</url>
+    </repository>
+  </repositories>
+
+  <distributionManagement>
+    <repository>
+      <name>MSF repo for releases</name>
+      <id>msf-ocg-github-lime-emr</id>
+      <url>https://maven.pkg.github.com/MSF-OCG/LIME-EMR</url>
+    </repository>
+    <snapshotRepository>
+      <name>MSF repo for snapshots</name>
+      <id>msf-ocg-github-lime-emr</id>
+      <url>https://maven.pkg.github.com/MSF-OCG/LIME-EMR</url>
+    </snapshotRepository>
+  </distributionManagement>
+
+</project>

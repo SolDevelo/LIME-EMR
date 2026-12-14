@@ -1,0 +1,8 @@
+<config>
+    <globalProperties>
+        <globalProperty>
+            <property>application.name</property>
+            <value>MSF LIME EMR - EBOLA</value>
+        </globalProperty>
+    </globalProperties>
+</config>
