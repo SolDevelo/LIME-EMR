@@ -250,6 +250,11 @@ modules are published):**
 cd sites/ebola/target/ozone-msf-ebola-<version>/run/docker/scripts
 ./start.sh
 ```
+The Ebola site is served over HTTPS only: port 443, with port 80 redirecting to it. On its first start it makes its
+own self-signed certificate, kept in the `tls-certs` volume, and prints the server key fingerprint that tablets ask for
+at authorization. Read it again with `docker logs ozone-msf-ebola-tls-cert-1`. A browser shows a certificate warning
+once per device. The databases are not published on the network. Set `TLS_SAN_IPS` (space-separated) to put the
+server's IP addresses in the certificate.
 
 **Iraq (country-level, without site-specific config):**
 ```bash

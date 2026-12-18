@@ -227,7 +227,17 @@
 docker-compose-openmrs.yml
 docker-compose-openmrs-override.yml
 docker-compose-backup.yml
+docker-compose-tls.yml
 </echo>
+                <!-- HTTPS front door (tls-proxy) and its certificate script; Ozone's proxy stays off the LAN. -->
+                <copy todir="${project.build.directory}/${project.artifactId}-${project.version}/run/docker">
+                  <fileset dir="${project.basedir}/run/docker" />
+                </copy>
+                <chmod file="${project.build.directory}/${project.artifactId}-${project.version}/run/docker/tls/make-cert.sh" perm="755" />
+                <replaceregexp match="^PROXY_PUBLIC_PORT=.*$" replace="PROXY_PUBLIC_PORT=127.0.0.1:8080" byline="true">
+                  <fileset dir="${project.build.directory}/${project.artifactId}-${project.version}/run/docker"
+                    includes=".env,concatenated.env" />
+                </replaceregexp>
                 <replace file="${project.build.directory}/${project.artifactId}-${project.version}/run/docker/scripts/run_msf_addons.sh"
                   token="#!/bin/bash" value="#!/bin/bash&#10;&#10;# Ebola site: no OpenFn on site, so nothing to set up.&#10;docker inspect &quot;$PROJECT_NAME-openfn-postgresql-1&quot; &gt;/dev/null 2&gt;&amp;1 || return 0" />
               </target>
